@@ -3,7 +3,7 @@
 	Assembles the deployable addon folder and CurseForge zip into <repo>\build\.
 
 .DESCRIPTION
-	Copies <repo>\ExecuteRange\ (the addon source) into
+	Copies <repo>\src\ (the addon folder) into
 	<repo>\build\ExecuteRange\, leaving out editor/IDE files that must not
 	ship (.vscode, *.wowproj, *.wowsln, *.user), replaces the
 	@project-version@ placeholder with the version from addon.json, and zips
@@ -28,7 +28,7 @@ $RepoRoot  = $PSScriptRoot
 $BuildRoot = Join-Path $RepoRoot "build"
 
 # addon.json is the single place for the addon name and version
-# (deploy.ps1 reads it too for the game folder).
+# (deploy.ps1 reads it too for the flavor -> game folder mapping).
 $Addon = Get-Content (Join-Path $RepoRoot "addon.json") -Raw | ConvertFrom-Json
 foreach ($key in "name", "version") {
 	if (-not $Addon.$key) {
@@ -41,9 +41,9 @@ if ($Version -notmatch '^\d+\.\d+\.\d+(\S*)$') {
 	throw "addon.json version must look like 1.2.3 (optionally with a suffix), got '$Version'."
 }
 
-$Source = Join-Path $RepoRoot $AddonName
+$Source = Join-Path $RepoRoot "src"
 if (-not (Test-Path (Join-Path $Source "$AddonName.toc"))) {
-	throw "Addon source '$Source\$AddonName.toc' is missing."
+	throw "src\$AddonName.toc does not exist."
 }
 
 # Development-only files inside the source folder that are not shipped.
@@ -94,16 +94,14 @@ if (Test-Path $output) {
 }
 New-Item -ItemType Directory -Force $output | Out-Null
 
-# /E copies the tree including empty sub-folders; /XD and /XF drop the
-# development-only files listed above.
-$robocopyArgs = @($Source, $output, "/E", "/NJH", "/NJS", "/NDL", "/NFL", "/NP", "/R:2", "/W:1", "/XD") + $ExcludeDirs + @("/XF") + $ExcludeFiles
-& robocopy @robocopyArgs
-$code = $LASTEXITCODE
-
-# Robocopy exit codes below 8 mean success (bits 1/2/4 = copied/extra/mismatched).
-if ($code -ge 8) {
-	throw "robocopy failed with exit code $code while copying the addon source"
-}
+# src\ is the addon folder as it lands in the game, minus the development-only
+# files listed above. Plain cmdlets, not robocopy: CI builds on Linux. -Force
+# also finds the dot folders, which are hidden there.
+Copy-Item (Join-Path $Source "*") $output -Recurse -Force
+Get-ChildItem $output -Recurse -Force -Directory |
+	Where-Object { $ExcludeDirs -contains $_.Name } |
+	Remove-Item -Recurse -Force
+Get-ChildItem $output -Recurse -Force -File -Include $ExcludeFiles | Remove-Item -Force
 Set-BuildVersion $output
 
 $count = (Get-ChildItem $output -Recurse -File).Count

@@ -1,5 +1,12 @@
 {
 	"name": "ExecuteRange",
 	"version": "4.0.0",
-	"gameDir": "_retail_"
+	"curseforge": {
+		"projectId": 50218
+	},
+	"flavors": {
+		"Retail": {
+			"gameDir": "_retail_"
+		}
+	}
 }

@@ -1,37 +1,105 @@
-# ExecuteRange - WowAddon
+# Execute Range
+
+Repository for the *Execute Range* World of Warcraft (retail) addon:
 https://www.curseforge.com/wow/addons/execute-range
 
-## General
-Displays a button glow and an optional spell alert when the target is within "Execute" range.
+```
+src/             the addon folder (ExecuteRange.toc, Core, Settings, Libs, README, ...)
+addon.json       addon name, version, CurseForge project id and flavors (with the game folder each deploys to)
+build.ps1        copies src\ into build\ExecuteRange\ and zips it for CurseForge
+deploy.ps1       builds and copies the addon into the installed game
+publish.ps1      builds, writes the changelog and uploads the zip to CurseForge (run by CI)
+CHANGELOG.md     release notes, one "## <version>" section per release
+.github/         CI (master only): checks and builds every push, releases version bumps
+build/           build output (git-ignored)
+curseforge/      logo and project-page text for CurseForge
+```
 
-## Classes - Spells Supported
-* Warrior - Execute
-* Hunter - Kill Shot (Marksmanship) / Black Arrow
-* Monk - Touch of Death
-* Death Knight - Soul Reaper
-* Warlock - Shadowburn / Drain Soul
-* Priest - Shadow Word: Death
-* Mage - Scorch
+See [src/README.md](src/README.md) for what the addon does.
 
-## Description
-Supported spells will glow when the target is below a certain percentage of health and optionally a spell alert will be shown. The spell alert overlay is configurable (texture/location/color etc)
+## Building
 
-Supports: Bartender4, Dominos, Blizzard Default UI
+```powershell
+.\build.ps1
+```
 
-### Midnight (12.0+) and secret values
-Since Midnight an enemy's health and the player's cooldowns are "secret values" that addons cannot compare or do
-maths on. ExecuteRange therefore never reads the target's health:
+This produces
 
-* Spells that are only castable in execute range (Execute, Kill Shot, Touch of Death, Soul Reaper,
-  Shadowburn) are detected through the spell's usability, which is not secret.
-* Spells that are always castable but stronger below a threshold (Shadow Word: Death, Drain Soul, Scorch) have
-  their alert's visibility driven by the game client itself: the target's health percentage is fed through a
-  curve into the alert's transparency, so it becomes visible at the threshold without the addon ever seeing
-  the value. As a consequence there is no fade-in animation or sound for these spells.
-* The "Show On Cooldown" option works the same way, through the spell's cooldown.
-* If Blizzard's own action-button glow fires for one of the spells, the alert follows it.
+```
+build\ExecuteRange\                    the addon folder
+build\ExecuteRange-<version>.zip       the CurseForge upload
+```
 
-Buttons Blizzard already glows itself are left alone so the glow is never doubled.
+The zip has the addon folder as its root entry
+(`ExecuteRange/ExecuteRange.toc`, ...), which is the layout CurseForge
+requires. Editor files in `src/` (`.vscode`, `*.wowproj`, `*.wowsln`,
+`*.user`) are left out.
 
-Paladin support was dropped in 4.0: since Midnight, Hammer of Wrath is an empowered Judgment during Avenging
-Wrath and no longer has an execute condition.
+## Versioning
+
+The version is defined once, in [addon.json](addon.json). The `.toc` says
+`## Version: @project-version@`, and the build replaces that placeholder
+(in any `.toc`, `.lua` or `.md` file) with the version from `addon.json`,
+which also names the zip.
+
+`addon.json` also holds the addon folder name (`"name"`), the CurseForge
+project id (the "Project ID" on the project's CurseForge page) and the
+flavors, i.e. the game folders `deploy.ps1` copies the build into.
+`"gameDir"` is one folder name or a list of them; with a list, the addon is
+deployed into each one that is installed.
+
+## Releasing
+
+Bump `"version"` in `addon.json`, add a `## <version>` section with the
+release notes to [CHANGELOG.md](CHANGELOG.md) in the same commit, and push to
+`master`. The CI workflow ([.github/workflows/build.yml](.github/workflows/build.yml))
+then:
+
+1. checks the Lua syntax (Lua 5.1) and that every file the `.toc` lists
+   exists, and builds (this part runs on every push to `master`; the
+   built addon folder is kept as the run's artifact);
+2. because the push changed the version and `v<version>` is not tagged yet,
+   runs `publish.ps1`, which builds the zip, writes the changelog and uploads
+   the zip to CurseForge;
+3. creates the GitHub release `v<version>` (which creates the tag) with the
+   zip and the same notes.
+
+Details:
+
+- **Setup:** `curseforge.projectId` in `addon.json` and the repository secret
+  `CURSEFORGE_API_TOKEN` (a CurseForge API token from
+  https://authors.curseforge.com/#/settings/api-tokens). Without either,
+  `publish.ps1` stops before uploading anything.
+- **Changelog:** the `## <version>` section of `CHANGELOG.md`; without one,
+  the commit subjects since the previous release (merges and bare "version
+  bump" commits left out).
+- **Game versions:** each `## Interface:` entry of the `.toc` is tagged with
+  CurseForge's newest patch of its major.minor (120100 -> 12.1.x). To pick
+  them by hand, list CurseForge's version names in `addon.json`:
+  `"curseforge": { "projectId": ..., "gameVersions": ["12.1.5"] }`.
+- **Release type:** a version whose suffix contains `alpha` or `beta`
+  (`4.1.0-beta1`) goes to CurseForge as that type and is a pre-release on
+  GitHub; any other version is a release.
+- **Retrying:** a version is released once (its `v<version>` tag marks it).
+  If a release job fails, fix the cause and use *Run workflow* on the Build
+  workflow in the Actions tab: a manual run releases the current version if
+  it is not tagged yet. If the CurseForge upload went through but the GitHub
+  release failed, create the release by hand instead (a re-run would upload
+  the file to CurseForge twice).
+
+Locally, `.\publish.ps1 -DryRun` builds and prints the changelog (and, with
+`$env:CURSEFORGE_API_TOKEN` set, the game versions it would tag) without
+uploading.
+
+## Deploying to the game
+
+```powershell
+.\deploy.ps1                 # build + deploy
+.\deploy.ps1 -Reset          # forget the stored WoW location and ask again
+```
+
+The first run asks for the WoW install folder (the one that contains
+`_retail_`) and stores it in `deploy.config.json`, which is git-ignored. The
+script mirrors `build\ExecuteRange\` into the game's AddOns folder (files
+removed here are removed there too); it never touches anything outside the
+addon folder. Type `/reload` in game afterwards.
