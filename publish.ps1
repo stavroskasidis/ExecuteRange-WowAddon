@@ -18,10 +18,10 @@
 	are left out.
 
 	Game versions: each "## Interface:" entry of the .toc becomes major.minor
-	(120100 -> 12.1) and is tagged with CurseForge's newest
-	patch of it (12.1.5), so a client patch CurseForge lists is picked
+	(120100 -> 12.1, 16001 -> 1.60) and is tagged with CurseForge's newest
+	patch of it (12.1.5, 1.60.1), so a client patch CurseForge lists is picked
 	up without editing anything. "curseforge.gameVersions" in addon.json (a list
-	of CurseForge version names, e.g. ["12.1.0", "12.1.5"]) replaces that
+	of CurseForge version names, e.g. ["12.1.5", "1.60.1"]) replaces that
 	lookup when set.
 
 	Release type: a version with "alpha" or "beta" in its suffix

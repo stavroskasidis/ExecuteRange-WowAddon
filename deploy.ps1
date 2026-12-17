@@ -28,7 +28,7 @@
 
 .EXAMPLE
 	.\deploy.ps1                  # every flavor whose client is installed
-	.\deploy.ps1 -Flavor Retail   # just one
+	.\deploy.ps1 -Flavor Forever  # just one
 	.\deploy.ps1 -Reset
 #>
 [CmdletBinding()]

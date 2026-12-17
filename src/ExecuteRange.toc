@@ -1,8 +1,8 @@
-## Interface: 120100
+## Interface: 120107, 16001
 ## Title: Execute Range
 ## Author: Akira GTX
 ## Version: @project-version@
-## Notes: Displays a button glow and an optional spell alert when the target is within "Execute" range.|n|n|cFFFFFF00Class-Spells Supported:|r|nWarrior - Execute |nHunter - Kill Shot / Black Arrow |nMonk - Touch of Death |nDeath Knight - Soul Reaper |nWarlock - Shadowburn / Drain Soul |nPriest - Shadow Word: Death |nMage - Scorch
+## Notes: Displays a button glow and an optional spell alert when the target is within "Execute" range.|n|n|cFFFFFF00Class-Spells Supported (Retail):|r|nWarrior - Execute |nHunter - Kill Shot / Black Arrow |nMonk - Touch of Death |nDeath Knight - Soul Reaper |nWarlock - Shadowburn / Drain Soul |nPriest - Shadow Word: Death |nMage - Scorch|n|n|cFFFFFF00Class-Spells Supported (Forever):|r|nWarrior - Execute |nPaladin - Hammer of Wrath |nPriest - Shadow Word: Death (Early Demise) |nWarlock - Shadow Bolt / Searing Pain (Decimation)
 ## DefaultState: Enabled
 ## LoadOnDemand: 0
 ## SavedVariables: ExecuteRangeDB

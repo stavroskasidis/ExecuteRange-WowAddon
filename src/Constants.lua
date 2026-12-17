@@ -1,9 +1,17 @@
-﻿-- Every spell the addon can alert for, keyed by spell ID. Action-bar buttons are matched against these.
+﻿-- World of Warcraft: Forever (Interface 1.60.x) runs the same client code as retail, with vanilla's spells
+ExecuteRange_Constants.IS_FOREVER = select(4, GetBuildInfo()) < 20000;
+
+-- Every spell the addon can alert for, keyed by spell ID. Action-bar buttons are matched against these.
 --   threshold: the spell is always castable and only *benefits* from the target being at or below this
 --              health %. The addon never reads the target's health (it is a secret value since 12.0);
 --              the threshold is fed through a curve that drives the alert's alpha (see SpellAlertsHandler).
 --   no threshold: the spell is only castable in execute range, so C_Spell.IsSpellUsable() decides.
-ExecuteRange_Constants.SPELLS = {
+--   talent:    spell ID of the talent that gives the spell its threshold; no alert without it.
+--   procGlow:  Blizzard glows the spell for a proc that has nothing to do with the target's health, so
+--              that glow does not count as "in execute range".
+-- The two flavors have separate tables because they share spell IDs: 2948 (Scorch) and 17877 (Shadowburn)
+-- are rank 1 of spells without any execute condition on Forever.
+local RETAIL_SPELLS = {
 	-- Priest
 	[32379]  = { class = "PRIEST",      name = "Shadow Word: Death", threshold = 20 },
 	-- Warrior (Massacre replaces Execute with the 35% variants)
@@ -26,6 +34,28 @@ ExecuteRange_Constants.SPELLS = {
 	[2948]   = { class = "MAGE",        name = "Scorch", threshold = 30 },
 };
 
+-- On Forever every rank is a spell of its own, and a button can hold any of them
+local FOREVER_SPELLS = {};
+local function AddRanks(spell, spellIds)
+	for _, spellId in ipairs(spellIds) do
+		FOREVER_SPELLS[spellId] = spell;
+	end
+end
+-- Warrior
+AddRanks({ class = "WARRIOR", name = "Execute" }, { 5308, 20658, 20660, 20661, 20662 });
+-- Paladin
+AddRanks({ class = "PALADIN", name = "Hammer of Wrath" }, { 24275, 24274, 24239 });
+-- Priest (Early Demise: more critical strike chance at or below 20%)
+AddRanks({ class = "PRIEST", name = "Shadow Word: Death", threshold = 20, talent = 1310076 },
+	{ 1309595, 1309633, 1309635, 1309636 });
+-- Warlock (Decimation: more damage, and a faster, shardless Soul Fire, below 35%; Nightfall procs Shadow Bolt)
+AddRanks({ class = "WARLOCK", name = "Shadow Bolt", threshold = 35, talent = 440870, procGlow = true },
+	{ 686, 695, 705, 1088, 1106, 7641, 11659, 11660, 11661, 25307 });
+AddRanks({ class = "WARLOCK", name = "Searing Pain", threshold = 35, talent = 440870 },
+	{ 5676, 17919, 17920, 17921, 17922, 17923 });
+
+ExecuteRange_Constants.SPELLS = ExecuteRange_Constants.IS_FOREVER and FOREVER_SPELLS or RETAIL_SPELLS;
+
 ExecuteRange_Constants.SUPPORTED_CLASSES = {};
 for _, spell in pairs(ExecuteRange_Constants.SPELLS) do
 	ExecuteRange_Constants.SUPPORTED_CLASSES[spell.class] = true;
@@ -36,7 +66,12 @@ ExecuteRange_Constants.OVERLAY_ID = 9999999;
 ExecuteRange_Constants.OVERLAY_PREVIEW_ID = 9999998;
 
 -- Shown in the options panel title
-ExecuteRange_Constants.VALID_SPELLS_NAMES_PER_CLASS = {
+ExecuteRange_Constants.VALID_SPELLS_NAMES_PER_CLASS = ExecuteRange_Constants.IS_FOREVER and {
+	["WARRIOR"]="Execute",
+	["PALADIN"]="Hammer of Wrath",
+	["PRIEST"]="Shadow Word: Death with Early Demise",
+	["WARLOCK"]="Shadow Bolt/Searing Pain with Decimation"
+} or {
 	["WARLOCK"]="Drain Soul/Shadowburn",
 	["PRIEST"]="Shadow Word: Death",
 	["DEATHKNIGHT"]="Soul Reaper",

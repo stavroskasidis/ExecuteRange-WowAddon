@@ -1,6 +1,7 @@
 # Execute Range
 
-Repository for the *Execute Range* World of Warcraft (retail) addon:
+Repository for the *Execute Range* World of Warcraft addon (retail and WoW
+Forever):
 https://www.curseforge.com/wow/addons/execute-range
 
 ```
@@ -12,7 +13,7 @@ publish.ps1      builds, writes the changelog and uploads the zip to CurseForge 
 CHANGELOG.md     release notes, one "## <version>" section per release
 .github/         CI (master only): checks and builds every push, releases version bumps
 build/           build output (git-ignored)
-curseforge/      logo and project-page text for CurseForge
+curseforge/      logo, screenshots and project-page text for CurseForge (make_images.ps1 renders the images)
 ```
 
 See [src/README.md](src/README.md) for what the addon does.
@@ -44,7 +45,9 @@ which also names the zip.
 
 `addon.json` also holds the addon folder name (`"name"`), the CurseForge
 project id (the "Project ID" on the project's CurseForge page) and the
-flavors, i.e. the game folders `deploy.ps1` copies the build into.
+flavors (Retail and Forever), i.e. the game folders `deploy.ps1` copies the
+build into. Every flavor gets the same build: one `.toc`, whose
+`## Interface:` line lists each flavor's Interface version, and one zip.
 `"gameDir"` is one folder name or a list of them; with a list, the addon is
 deployed into each one that is installed.
 
@@ -74,9 +77,9 @@ Details:
   the commit subjects since the previous release (merges and bare "version
   bump" commits left out).
 - **Game versions:** each `## Interface:` entry of the `.toc` is tagged with
-  CurseForge's newest patch of its major.minor (120100 -> 12.1.x). To pick
-  them by hand, list CurseForge's version names in `addon.json`:
-  `"curseforge": { "projectId": ..., "gameVersions": ["12.1.5"] }`.
+  CurseForge's newest patch of its major.minor (120100 -> 12.1.x,
+  16001 -> 1.60.x). To pick them by hand, list CurseForge's version names in `addon.json`:
+  `"curseforge": { "projectId": ..., "gameVersions": ["12.1.5", "1.60.1"] }`.
 - **Release type:** a version whose suffix contains `alpha` or `beta`
   (`4.1.0-beta1`) goes to CurseForge as that type and is a pre-release on
   GitHub; any other version is a release.
@@ -94,12 +97,14 @@ uploading.
 ## Deploying to the game
 
 ```powershell
-.\deploy.ps1                 # build + deploy
+.\deploy.ps1                 # build + deploy to every installed flavor
+.\deploy.ps1 -Flavor Forever # just one
 .\deploy.ps1 -Reset          # forget the stored WoW location and ask again
 ```
 
 The first run asks for the WoW install folder (the one that contains
-`_retail_`) and stores it in `deploy.config.json`, which is git-ignored. The
-script mirrors `build\ExecuteRange\` into the game's AddOns folder (files
+`_retail_` and `_forever_`) and stores it in `deploy.config.json`, which is
+git-ignored. The script mirrors `build\ExecuteRange\` into the AddOns folder
+of each installed flavor declared in `addon.json` (files
 removed here are removed there too); it never touches anything outside the
 addon folder. Type `/reload` in game afterwards.

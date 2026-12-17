@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>closeup</title>
+<!-- Source of curseforge/screenshots/02-closeup.png (1280x720 at 1.5x); rendered by make_images.ps1.
+     Every picture is a crop of 01-hammer-of-wrath.png: a 1920x1080 sheet scaled by --z and shifted to (--x, --y). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&amp;family=Marcellus&amp;display=swap">
+<style>
+html,body{margin:0;background:#0b0806}
+.page{position:relative;width:1280px;height:720px;overflow:hidden;font-family:'Marcellus',serif;color:#f3e6c4}
+.crop{background-image:url(../screenshots/01-hammer-of-wrath.png);background-repeat:no-repeat;
+	background-size:calc(1920px*var(--z)) calc(1080px*var(--z));background-position:calc(var(--x)*var(--z)*-1px) calc(var(--y)*var(--z)*-1px)}
+.scene{position:absolute;inset:0;--z:1.6;--x:560;--y:229;filter:brightness(1.25)}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,8,6,.96) 0,rgba(11,8,6,.9) 400px,rgba(11,8,6,0) 620px)}
+.title{position:absolute;left:44px;top:34px;font-family:'Cinzel',serif;font-weight:900;font-size:46px;color:#ffd34d;text-shadow:0 2px 0 #3a2404,0 0 18px rgba(255,170,0,.35)}
+.sub{position:absolute;left:46px;top:96px;font-size:21px;color:#d9c9a0}
+.panel{position:absolute;left:44px;width:450px;border:2px solid #8a6a2a;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.7)}
+.target{top:208px;height:150px;--z:1.5;--x:287;--y:4}
+.bar{top:478px;height:116px;--z:2.35;--x:401;--y:947.5}
+.label{position:absolute;display:flex;align-items:center;gap:12px;font-size:24px;text-shadow:0 2px 4px #000,0 0 8px #000;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(#ffe27a,#d99a1c);color:#2b1a04;font-family:'Cinzel',serif;font-weight:900;font-size:19px;text-shadow:none;box-shadow:0 0 0 2px #2b1a04}
+.line{position:absolute;left:640px;top:112px;width:2px;height:82px;background:linear-gradient(rgba(255,211,77,.95),rgba(255,211,77,.15))}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="scene crop"></div>
+<div class="shade"></div>
+<div class="title">Execute Range</div>
+<div class="sub">Know the moment your execute is ready</div>
+
+<div class="label" style="left:44px;top:162px"><span class="n">1</span>The target drops to 20% health</div>
+<div class="panel target crop"></div>
+
+<div class="label" style="left:44px;top:432px"><span class="n">2</span>The spell's button glows</div>
+<div class="panel bar crop"></div>
+
+<div class="label" style="left:624px;top:74px"><span class="n">3</span>A spell alert appears on screen</div>
+<div class="line"></div>
+</div>
+</body>
+</html>

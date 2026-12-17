@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>alerts</title>
+<!-- Source of curseforge/screenshots/03-default-alerts.png (1280x720 at 1.5x); rendered by make_images.ps1.
+     The default alerts of Settings:InitializeDb. Needs the git-ignored textures/ previews, which have red and blue
+     swapped: the "bgr" filter puts them back, "paladin" also applies that alert's yellow tint. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&amp;family=Marcellus&amp;display=swap">
+<style>
+html,body{margin:0;background:#0b0806}
+.page{position:relative;width:1280px;height:720px;overflow:hidden;box-sizing:border-box;padding:30px 36px;font-family:'Marcellus',serif;color:#f3e6c4;
+	background:radial-gradient(ellipse at 50% 0,#2c1a10 0,#0f0a07 70%)}
+h1{margin:0;font-family:'Cinzel',serif;font-weight:900;font-size:38px;line-height:46px;color:#ffd34d;text-shadow:0 2px 0 #3a2404}
+p{margin:2px 0 20px;font-size:20px;color:#d9c9a0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:274px 274px;gap:16px}
+.card{position:relative;border:1px solid #5d4720;border-radius:8px;background:#0d0a09;overflow:hidden}
+.card img{position:absolute;filter:url(#bgr)}
+.top{left:26px;top:22px;width:240px}
+.bottom{left:26px;top:34px;width:240px;transform:scaleY(-1)}
+.left{left:28px;top:2px;height:176px}
+.right{right:28px;top:2px;height:176px;transform:scaleX(-1)}
+.text{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:16px;line-height:21px;color:#cdbd95}
+.text b{display:block;font-family:'Cinzel',serif;font-weight:700;font-size:21px;line-height:28px}
+.text i{font-style:normal;color:#8f8160}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<filter id="bgr" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+<filter id="paladin" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+</svg>
+<div class="page">
+<h1>Default spell alerts</h1>
+<p>Change the texture, position, color and size of yours in the settings</p>
+<div class="grid">
+<div class="card"><img class="top" src="../../textures/ultimatum.png"><div class="text"><b style="color:#c69b6d">Warrior</b>Execute<br><i>Retail and Forever</i></div></div>
+<div class="card"><img class="top" style="filter:url(#paladin)" src="../../textures/predatory_swiftness.png"><div class="text"><b style="color:#f48cba">Paladin</b>Hammer of Wrath<br><i>Forever</i></div></div>
+<div class="card"><img class="left" src="../../textures/sudden_doom.png"><img class="right" src="../../textures/sudden_doom.png"><div class="text"><b style="color:#fff">Priest</b>Shadow Word: Death<br><i>Retail and Forever</i></div></div>
+<div class="card"><img class="left" src="../../textures/sudden_doom.png"><img class="right" src="../../textures/sudden_doom.png"><div class="text"><b style="color:#8788ee">Warlock</b>Shadowburn, Drain Soul <i>Retail</i><br>Shadow Bolt, Searing Pain <i>Forever</i></div></div>
+<div class="card"><img class="top" src="../../textures/master_marksman.png"><div class="text"><b style="color:#aad372">Hunter</b>Kill Shot, Black Arrow<br><i>Retail</i></div></div>
+<div class="card"><img class="top" src="../../textures/blood_surge.png"><div class="text"><b style="color:#00ff98">Monk</b>Touch of Death<br><i>Retail</i></div></div>
+<div class="card"><img class="top" src="../../textures/necropolis.png"><div class="text"><b style="color:#e0334f">Death Knight</b>Soul Reaper<br><i>Retail</i></div></div>
+<div class="card"><img class="bottom" src="../../textures/backlash.png"><div class="text"><b style="color:#3fc7eb">Mage</b>Scorch<br><i>Retail</i></div></div>
+</div>
+</div>
+</body>
+</html>

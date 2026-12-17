@@ -9,17 +9,20 @@ local ExecuteRange_Core = ExecuteRange_Core;
 -- addon can store and pass them around but any comparison or arithmetic on them is a Lua error. The
 -- decision "is the target in execute range" is therefore split in two:
 --
---   * usable spells (Execute, Kill Shot, Touch of Death, Soul Reaper, Shadowburn): the
---     spell is only castable in execute range, and C_Spell.IsSpellUsable() is never secret, so the addon
+--   * usable spells (Execute, Kill Shot, Touch of Death, Soul Reaper, Shadowburn; Forever's Hammer of Wrath):
+--     the spell is only castable in execute range, and C_Spell.IsSpellUsable() is never secret, so the addon
 --     knows the answer and shows/hides the alert outright.
---   * threshold spells (Shadow Word: Death, Drain Soul, Scorch): the alert is shown whenever an attackable
---     target exists, and its *alpha* is driven by UnitHealthPercent() evaluated through a curve that maps
---     "health <= threshold" to 1 and everything else to 0. The addon never sees the value, the client does.
+--   * threshold spells (Shadow Word: Death, Drain Soul, Scorch; Forever's Shadow Bolt and Searing Pain): the
+--     alert is shown whenever an attackable target exists, and its *alpha* is driven by UnitHealthPercent()
+--     evaluated through a curve that maps "health <= threshold" to 1 and everything else to 0. The addon
+--     never sees the value, the client does.
+--
+-- WoW Forever runs the same client code with the same secret values, only the spells differ (Constants.lua).
 --
 -- The same trick gates the alert on the spell's cooldown (unless "Show On Cooldown" is set). The two
 -- gates are nested frames (health gate > cooldown gate) so their alphas multiply.
 -- Blizzard's own action-button glow for a spell (SPELL_ACTIVATION_OVERLAY_GLOW_SHOW, also never secret)
--- counts as "in execute range" for both kinds of spell.
+-- counts as "in execute range" for both kinds of spell, unless the spell is flagged procGlow.
 
 -- What is currently displayed
 local state = {
@@ -85,6 +88,16 @@ local function IsSpellKnown(spellId)
 	return IsSpellUsable(spellId);
 end
 
+-- Whether the player has the talent that gives a spell its execute threshold (Forever; most spells need none)
+local function HasRequiredTalent(spell)
+	return spell.talent == nil or C_SpellBook.IsSpellKnown(spell.talent);
+end
+
+-- Whether Blizzard's own glow says the target is in execute range
+local function IsOverlayedForExecute(spellId, spell)
+	return not spell.procGlow and IsSpellOverlayed(spellId);
+end
+
 -- Works out what should be displayed for the current target.
 --@return nil when nothing should be shown, otherwise a table:
 --        spellId   the spell the alert is for
@@ -104,9 +117,9 @@ function ExecuteRange_SpellAlertsHandler:Evaluate()
 	for _, button in ipairs(buttons) do
 		local spellId = ExecuteRange_ButtonsResolver:GetButtonSpellId(button);
 		local spell = ExecuteRange_Constants.SPELLS[spellId];
-		if IsSpellOverlayed(spellId) or (spell.threshold == nil and IsSpellUsable(spellId)) then
+		if IsOverlayedForExecute(spellId, spell) or (spell.threshold == nil and IsSpellUsable(spellId)) then
 			usableSpellId = spellId;
-		elseif spell.threshold ~= nil and IsSpellKnown(spellId) then
+		elseif spell.threshold ~= nil and HasRequiredTalent(spell) and IsSpellKnown(spellId) then
 			if threshold == nil or spell.threshold > threshold then
 				thresholdSpellId = spellId;
 				threshold = spell.threshold;
@@ -134,6 +147,7 @@ function ExecuteRange_SpellAlertsHandler:PrintStatus()
 		local spell = ExecuteRange_Constants.SPELLS[spellId];
 		print("  " .. tostring(button:GetName()) .. " -> " .. spell.name .. " (" .. spellId .. ")"
 			.. " threshold=" .. tostring(spell.threshold)
+			.. " talent=" .. (spell.talent and (spell.talent .. ":" .. tostring(HasRequiredTalent(spell))) or "none")
 			.. " overlayed=" .. tostring(IsSpellOverlayed(spellId))
 			.. " usable=" .. tostring(IsSpellUsable(spellId))
 			.. " known=" .. tostring(C_SpellBook.IsSpellKnown(spellId))

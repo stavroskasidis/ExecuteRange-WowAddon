@@ -7,6 +7,9 @@
 	"flavors": {
 		"Retail": {
 			"gameDir": "_retail_"
+		},
+		"Forever": {
+			"gameDir": "_forever_"
 		}
 	}
 }

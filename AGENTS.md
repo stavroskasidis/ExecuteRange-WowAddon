@@ -4,9 +4,9 @@ Guidance for AI coding agents working in this repository.
 
 ## What this is
 
-ExecuteRange is a World of Warcraft (retail) addon written in Lua on the Ace3 framework. It glows the action-bar button of the player's class "execute" spell (Warrior Execute, Hunter Kill Shot/Black Arrow, Priest Shadow Word: Death, Warlock Drain Soul/Shadowburn, DK Soul Reaper, Monk Touch of Death, Mage Scorch) when the target is in execute range, and optionally shows a configurable full-screen spell-alert overlay. Supports Bartender4, Dominos and the default Blizzard bars. Published on CurseForge: https://www.curseforge.com/wow/addons/execute-range
+ExecuteRange is a World of Warcraft addon (retail and WoW Forever) written in Lua on the Ace3 framework. It glows the action-bar button of the player's class "execute" spell (Warrior Execute, Hunter Kill Shot/Black Arrow, Priest Shadow Word: Death, Warlock Drain Soul/Shadowburn, DK Soul Reaper, Monk Touch of Death, Mage Scorch; on Forever Warrior Execute, Paladin Hammer of Wrath and, with the right talent, Priest Shadow Word: Death and Warlock Shadow Bolt/Searing Pain) when the target is in execute range, and optionally shows a configurable full-screen spell-alert overlay. Supports Bartender4, Dominos and the default Blizzard bars. Published on CurseForge: https://www.curseforge.com/wow/addons/execute-range
 
-Targets the live retail client (Midnight, 12.1). Since 12.0 combat data is subject to **secret values** (see below); every design decision in `SpellAlertsHandler.lua` follows from that. Paladin is deliberately unsupported since 4.0: Hammer of Wrath became a Judgment override during Avenging Wrath in 12.0.0 with no execute condition. Kill Shot is Marksmanship-only since 12.0.0.
+Targets the live retail client (Midnight, 12.1) and WoW Forever (1.60, see "WoW Forever" below) with one build. Since 12.0 combat data is subject to **secret values** (see below); every design decision in `SpellAlertsHandler.lua` follows from that. Paladin is deliberately unsupported on retail since 4.0: Hammer of Wrath became a Judgment override during Avenging Wrath in 12.0.0 with no execute condition. Kill Shot is Marksmanship-only since 12.0.0.
 
 ## Development workflow
 
@@ -16,19 +16,22 @@ There is no automated test suite; the addon is plain Lua/XML loaded by the game 
 src/                the addon folder (what ships, minus the editor files build.ps1 drops)
   README.md         user-facing description of the addon
 addon.json          addon name, version (single source), the CurseForge project id ("curseforge") and the flavors
-                    with the game folder(s) each deploys to ("gameDir", a name or a list); only Retail for now
+                    with the game folder(s) each deploys to ("gameDir", a name or a list): Retail -> _retail_, Forever -> _forever_
 build.ps1           copies src\ into build\ExecuteRange\ (dropping .vscode, *.wowproj, *.wowsln, *.user),
                     replaces @project-version@ with the version and zips it as build\ExecuteRange-<version>.zip
                     (CurseForge layout: the addon folder is the zip's root entry); also runs on Linux in CI
 build/              build output (git-ignored); what deploy.ps1 copies into the game and what gets uploaded
 deploy.ps1          runs build.ps1 and mirrors build\ExecuteRange\ into <WoW>\<gameDir>\Interface\AddOns\ExecuteRange\
+                    of every installed flavor (-Flavor X for one)
 deploy.config.json  machine-specific WoW install path, asked for on first run (git-ignored, never commit; -Reset to change)
 publish.ps1         build + changelog (build\CHANGELOG.md) + CurseForge upload (API token from CURSEFORGE_API_TOKEN;
                     -DryRun uploads nothing); run by CI
 CHANGELOG.md        release notes, a "## <version>" section per release (else commit subjects)
 .github/workflows/build.yml  CI, master only: Lua 5.1 syntax + .toc file list + build on every push; a push that
                     changes addon.json's version runs publish.ps1 and creates the GitHub release v<version>
-curseforge/         project page material: logo.png, logo_icon.png, description.md
+curseforge/         project page material: description.md, logo.png, logo_icon.png, screenshots/ (names, chat and quest
+                    list blurred, never add one that shows them); make_images.ps1 renders the logos and the composed
+                    screenshots from image-src/*.html (headless Chrome / Edge); redo them when the spells or defaults change
 ```
 
 - **Edit** files under `src/` only. `build/` and the copy inside the game folder are outputs; never edit them directly and never touch anything else in the game install.
@@ -36,7 +39,7 @@ curseforge/         project page material: logo.png, logo_icon.png, description.
 - **Docs:** keep every user-facing description in sync with the behaviour: `src/README.md`, the `## Notes` line of the `.toc` and `curseforge/description.md` (summary under 250 characters).
 - **Debug:** `/exrange debug` toggles debug output (`ExecuteRange_Console:Debug`) to chat; `/exrange status` prints what `Evaluate()` sees for the current target (buttons, usable/known/overlayed per spell, whether health is secret). `/exrange` opens the settings panel. `ExecuteRange_Console:PrintTalentNodes()` dumps the current talent tree (node/entry/spell IDs).
 - **API reference:** Blizzard's generated API docs (`Blizzard_APIDocumentationGenerated` in https://github.com/Gethe/wow-ui-source, branch `live`) are the source of truth for which functions exist and which return secrets (`SecretReturns`, `SecretWhen*`, `SecretArguments`). Check there before using a global; many pre-11.0 globals (`IsUsableSpell`, `GetSpellCooldown`, `GetSpellInfo`, `UnitBuff`, `IsAddOnLoaded`, `ActionButton_ShowOverlayGlow`, `InterfaceOptionsFrame_OpenToCategory`) are gone without compat shims.
-- **Version:** lives only in `addon.json`, and a version bump pushed to `master` is a public release (see "Releasing to CurseForge"): only bump it when the user asks for a release. Never write a literal version into the `.toc` — it contains `## Version: @project-version@`, which `build.ps1` replaces (in `.toc`, `.lua` and `.md` files). For a new game patch update `## Interface` in `src/ExecuteRange.toc`.
+- **Version:** lives only in `addon.json`, and a version bump pushed to `master` is a public release (see "Releasing to CurseForge"): only bump it when the user asks for a release. Never write a literal version into the `.toc` — it contains `## Version: @project-version@`, which `build.ps1` replaces (in `.toc`, `.lua` and `.md` files). For a new game patch update `## Interface` in `src/ExecuteRange.toc` (one entry per flavor: `120107, 16001`).
 - `src/.vscode/settings.json` lists WoW globals for the Lua language server; add to it when using a new Blizzard global.
 - `*.wowproj` / `*.wowsln` are legacy Visual Studio "WoW AddonStudio" project files; the real load order is the `.toc`. They are excluded from the build.
 - Root `textures/` (gitignored) holds PNG previews of Blizzard's overlay textures for reference only; it is not shipped.
@@ -78,9 +81,18 @@ Since 12.0, `UnitHealth`/`UnitHealthPercent` on an enemy and cooldown data in co
 - **usable** (no `threshold`; Execute, Kill Shot/Black Arrow, Touch of Death, Soul Reaper, Shadowburn): the spell is only castable in execute range, and `C_Spell.IsSpellUsable()` is never secret, so the addon knows the answer and shows/hides outright (with the fade-in and sound). Spell overrides (Massacre, Black Arrow) are covered via `C_Spell.GetOverrideSpell`.
 - **threshold** (`threshold = N`; Shadow Word: Death 20, Drain Soul 20, Scorch 30): the alert is shown (silently) whenever an attackable target exists, and its visibility is a *display* concern: `UnitHealthPercent("target", true, curve)` evaluates a step-like `C_CurveUtil` curve (1 at/below the threshold, else 0) and the result, possibly secret, goes straight into `Frame:SetAlpha`, which accepts secrets from addon code.
 
-`C_SpellActivationOverlay.IsSpellOverlayed(spellId)` (Blizzard's own button glow, never secret) counts as "in range" for either mode, and buttons Blizzard already glows get no addon glow.
+`C_SpellActivationOverlay.IsSpellOverlayed(spellId)` (Blizzard's own button glow, never secret) counts as "in range" for either mode (unless the spell is flagged `procGlow`), and buttons Blizzard already glows get no addon glow.
 
 The cooldown check (`showOnCooldown` off) uses the same trick: `C_Spell.GetSpellCooldownDuration(id, true):EvaluateRemainingDuration(curve)` gives the alpha. The gates are nested frames so the alphas multiply: `ExecuteRangeAlertGateFrame` (health) > `.CooldownGate` (cooldown) > `ExecuteRangeSpellActivationOverlayFrame`; each button gets the same pair (`button.ExecuteRangeGlow` > `.Alert`, an `ActionButtonSpellAlertTemplate`). Never read alpha/health/cooldown values back and never branch on them; `Duration:HasSecretValues()` is the one safe way to ask "can I look at this".
+
+### WoW Forever
+
+Forever (Interface 16001, client 1.60.1, product `wowf`) runs the mainline client code with vanilla's spells: the APIs, secret-value rules, action buttons and overlay textures are retail's, only the spells differ. Blizzard's source is the `forever` branch of wow-ui-source; spell data is on wago.tools (`https://wago.tools/db2/<Table>/csv?build=1.60.1.<build>`). `Constants.IS_FOREVER` (from the Interface version) is the only flavor check and picks one of the two spell tables. They must stay separate because spell IDs overlap: 2948 (Scorch) and 17877 (Shadowburn) have no execute condition on Forever.
+
+- Every rank is its own spell ID and an action button can hold any of them, so list all ranks (`AddRanks`).
+- Spells only castable in execute range have `TargetAuraState` 2 (20% health) in the `SpellAuraRestrictions` table: Execute and Hammer of Wrath.
+- `talent` names the talent that gives a spell its threshold (Early Demise, Decimation); without it there is no alert.
+- `procGlow` marks a spell Blizzard may glow for an unrelated proc (Shadow Bolt with Nightfall), so that glow is not taken as "in execute range".
 
 ### Button discovery (`ButtonsResolver.lua`)
 
@@ -96,4 +108,4 @@ Profile shape: `enabled`, `showSpellAlert`, `showOnCooldown`, and `alerts` — a
 
 ### Adding a spell/class
 
-Touch, in order: `Constants.SPELLS` (an entry per spell ID; give it a `threshold` only if the spell is castable at any health — check the current tooltip on Wowhead, "Only usable on enemies below X%" means no threshold) and `VALID_SPELLS_NAMES_PER_CLASS`; a default alert in `Settings:InitializeDb` for a new class (`SUPPORTED_CLASSES` is derived from `SPELLS`); the `## Notes` line in the `.toc`, `src/README.md` and `curseforge/description.md`.
+Touch, in order: `RETAIL_SPELLS` or `FOREVER_SPELLS` in `Constants.lua` (an entry per spell ID; give it a `threshold` only if the spell is castable at any health — check the current tooltip on Wowhead, "Only usable on enemies below X%" means no threshold) and that flavor's `VALID_SPELLS_NAMES_PER_CLASS`; a default alert in `Settings:InitializeDb` for a new class (`SUPPORTED_CLASSES` is derived from `SPELLS`); the `## Notes` line in the `.toc`, `src/README.md` and `curseforge/description.md`.
