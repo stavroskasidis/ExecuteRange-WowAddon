@@ -17,12 +17,13 @@
 	carried another version). Merge commits and bare "version bump" commits
 	are left out.
 
-	Game versions: each "## Interface:" entry of the .toc becomes major.minor
-	(120100 -> 12.1, 16001 -> 1.60) and is tagged with CurseForge's newest
-	patch of it (12.1.5, 1.60.1), so a client patch CurseForge lists is picked
-	up without editing anything. "curseforge.gameVersions" in addon.json (a list
-	of CurseForge version names, e.g. ["12.1.5", "1.60.1"]) replaces that
-	lookup when set.
+	Game versions: each "## Interface:" entry of the .toc is tagged with its
+	own patch (120107 -> 12.1.7, 16001 -> 1.60.1) and with CurseForge's newest
+	patch of that major.minor, so a newer client patch is picked up without
+	editing anything. Both are needed: CurseForge can list a patch before it is
+	live (1.60.2 while players were on 1.60.1). "curseforge.gameVersions" in
+	addon.json (a list of CurseForge version names, e.g. ["12.1.7", "1.60.1"])
+	replaces that lookup when set.
 
 	Release type: a version with "alpha" or "beta" in its suffix
 	(4.1.0-beta1) is uploaded as that type, any other as a release.
@@ -228,7 +229,15 @@ if ($Addon.curseforge.gameVersions) {
 	foreach ($interface in $interfaces) {
 		$number = [int]$interface
 		$prefix = "{0}.{1}." -f [math]::Floor($number / 10000), ([math]::Floor($number / 100) % 100)
-		# Newest patch of that major.minor (12.1.5 over 12.1.0).
+		# The .toc's own patch (16001 -> 1.60.1).
+		$exactName = "$prefix$($number % 100)"
+		$exact = Find-GameVersions $exactName
+		if ($exact) {
+			$gameVersions += $exact
+		} else {
+			Write-Warning "CurseForge has no game version $exactName (Interface $interface); tagging only its newest ${prefix}x."
+		}
+		# Newest patch of that major.minor (12.1.7 over 12.1.5).
 		$newest = $allVersions |
 			Where-Object { $_.name -match ('^' + [regex]::Escape($prefix) + '(\d+)$') } |
 			Sort-Object { [int]($_.name.Substring($prefix.Length)) } |

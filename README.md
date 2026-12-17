@@ -77,9 +77,10 @@ Details:
   the commit subjects since the previous release (merges and bare "version
   bump" commits left out).
 - **Game versions:** each `## Interface:` entry of the `.toc` is tagged with
-  CurseForge's newest patch of its major.minor (120100 -> 12.1.x,
-  16001 -> 1.60.x). To pick them by hand, list CurseForge's version names in `addon.json`:
-  `"curseforge": { "projectId": ..., "gameVersions": ["12.1.5", "1.60.1"] }`.
+  its own patch (120107 -> 12.1.7, 16001 -> 1.60.1) and with CurseForge's
+  newest patch of that major.minor (CurseForge may list a patch before it is
+  live). To pick them by hand, list CurseForge's version names in `addon.json`:
+  `"curseforge": { "projectId": ..., "gameVersions": ["12.1.7", "1.60.1"] }`.
 - **Release type:** a version whose suffix contains `alpha` or `beta`
   (`4.1.0-beta1`) goes to CurseForge as that type and is a pre-release on
   GitHub; any other version is a release.
