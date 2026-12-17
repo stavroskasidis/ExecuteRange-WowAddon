@@ -5,6 +5,14 @@ in `addon.json` is bumped, add a `## <version>` section here in the same
 commit; a version without a section here gets the list of its commit
 messages instead (see `publish.ps1`).
 
+## 5.0.0
+
+- World of Warcraft: Forever is supported, in the same download as Retail.
+- Forever spells, at every rank: Warrior Execute, Paladin Hammer of Wrath,
+  Priest Shadow Word: Death (with Early Demise) and Warlock Shadow Bolt and
+  Searing Pain (with Decimation).
+- Updated for Retail 12.1.7.
+
 ## 4.0.0
 
 - Rewritten for Midnight (12.1), where addons can no longer read an enemy's
